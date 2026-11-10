@@ -1,12 +1,11 @@
 # 🔄 Quick-Resume: Modulo MangaWorld IT per Shirox
 
-Manuale di riferimento creato il 2026-09-12, aggiornato il 2026-10-21.
+Manuale di riferimento creato il 2026-09-12, aggiornato il 2026-11-10.
 
 ## 📦 Repository
 
 - **Repository GitHub:** `https://github.com/Karelg86/Mang_ITA` (branch `master`)
 - **URL modulo per Shirox (l'unico corretto):** `https://raw.githubusercontent.com/Karelg86/Mang_ITA/master/mangita_manga.json`
-- **Cartella locale:** `C:\Users\kelgazzar\Documents\00_Kappa\17_Repository\Repository_Kappa\Mang_ITA\` (clone git)
 
 ## 📄 File nel repository
 
@@ -14,8 +13,10 @@ Manuale di riferimento creato il 2026-09-12, aggiornato il 2026-10-21.
 |------|-------------|
 | `mangita_manga.json` | **Manifest in uso** (`type: mangas`, Luna-style) → punta a `manga_extractor.js` |
 | `manga_extractor.js` | Script: ricerca, dettagli, capitoli, immagini |
-| `main.json`, `mangita.json` | ⚠️ Obsoleti: `type: novels` e `scriptUrl` verso `extractor.js` che non esiste (404). Non usarli |
+| `test-module.js` | Test offline dello script (Node.js 18+): `node test-module.js` |
 | `Quick-Resume.md` | Questo file |
+
+Rimossi il 2026-11-10 (restano nella cronologia git): i manifest obsoleti `main.json` e `mangita.json` (`type: novels`, `scriptUrl` verso un `extractor.js` inesistente).
 
 ---
 
@@ -59,7 +60,7 @@ Manuale di riferimento creato il 2026-09-12, aggiornato il 2026-10-21.
 
 ## 🔁 Procedura di aggiornamento del modulo
 
-1. Modificare `manga_extractor.js`
+1. Modificare `manga_extractor.js` e lanciare `node test-module.js` (test offline, tutte le righe con ✅)
 2. **Aumentare `"version"` in `mangita_manga.json`** (es. `1.0.1` → `1.0.2`). Senza questo Shirox NON vede l'aggiornamento
 3. Commit + push su `master`
 4. **Aspettare ~10 minuti** (GitHub raw ha cache `max-age=300`, anche iOS la rispetta)
@@ -77,6 +78,7 @@ Quando il dominio di MangaWorld cambia (es. da `.mx` a `.new`):
 
 ## 📜 Storico
 
+- **2026-11-10 — pulizia e test (script invariato, versione 1.0.4)**: rimossi i manifest obsoleti; aggiunto `test-module.js` (test offline con pagine finte: ricerca, capitoli, immagini, cache, retry)
 - **1.0.4 (2026-10-21)** — Cache HTML della pagina manga: `extractDetails` + `extractChapters` = 1 download invece di 2. Test offline (risposte simulate, 62/62 sui 3 moduli: risultati identici alla 1.0.3) e primo test sul telefono OK (più veloce, capitoli caricano bene). Backup pre-modifica in `Repository_Kappa\_backup\2026-10-21_pre-cache\`. Nota: dal PC `www.mangaworld.mx` e `cdn.mangaworld.mx` non rispondono a curl (connessione resettata), i test dal vivo vanno fatti sul telefono
 - **1.0.3 (2026-10-16)** — Retry delle richieste in `soraFetch` (rete 4G/E): prima un errore di rete dava subito "No pages found". Nota: le pagine MangaWorld pesano 0,5–6 MB (originali JPEG/PNG); su rete lenta il limite resta il timeout di 15 s di Shirox sulle immagini. Backup pre-modifica in `Repository_Kappa\_backup\2026-10-16_pre-retry\`
 - **1.0.2 (2026-10-13)** — Fix pagine: i capitoli con JSON "vecchio stile" (es. Overgeared cap. 00–11) davano 0 pagine; lettura pagine da `?style=list` e dal JSON `$MC`; icona modulo corretta (`/favicon.ico` dava 404)
