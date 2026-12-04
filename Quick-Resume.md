@@ -84,5 +84,7 @@ Quando il dominio di MangaWorld cambia (es. da `.mx` a `.new`):
 - **1.0.2 (2026-10-13)** — Fix pagine: i capitoli con JSON "vecchio stile" (es. Overgeared cap. 00–11) davano 0 pagine; lettura pagine da `?style=list` e dal JSON `$MC`; icona modulo corretta (`/favicon.ico` dava 404)
 - **1.0.1 (2026-10-13)** — Fix ricerca: titoli di una parola (Berserk, Naruto, Overgeared) non venivano trovati; rimosso filtro keyword e fallback che mostrava le "Ultime aggiunte"; decodifica entità HTML nei titoli
 
-**Dominio corrente configurato nei file:** `www.mangaworld.mx`
+**Dominio corrente configurato nei file:** `www.mangaworld.me`
 *(Mantenere quest'ultima riga aggiornata a ogni sostituzione)*
+
+- **1.0.5 (2026-12-04)** — Il sito è passato a `www.mangaworld.me` (il vecchio `.mx` fa 301). HTML nuovo: ricerca con regex tollerante (`card-cover` con `tabindex` tra href e title), capitoli letti dalla lista HTML (`li.ch-row data-chapter`), descrizione con finestra più larga. Verificato dal vivo da PC con Berserk: 3 risultati, 403 capitoli, 115 pagine. Test offline OK. Da provare su Shirox (aggiornare il modulo / refresh in Moduli).

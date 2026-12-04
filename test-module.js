@@ -6,7 +6,7 @@
  *
  * Lo script viene caricato in un contesto isolato, come fa Shirox con JavaScriptCore.
  * fetchv2 non esiste in Node: soraFetch usa fetch, qui sostituito da risposte finte.
- * Non c'è un test dal vivo: dal PC www.mangaworld.mx non risponde (connessione resettata),
+ * Non c'è un test dal vivo: dal PC www.mangaworld.me non risponde (connessione resettata),
  * la prova vera si fa sul telefono.
  */
 
@@ -15,7 +15,7 @@ const path = require("path");
 const vm = require("vm");
 
 const SCRIPT_PATH = process.env.EXTRACTOR || path.join(__dirname, "manga_extractor.js");
-const BASE = "https://www.mangaworld.mx";
+const BASE = "https://www.mangaworld.me";
 
 function loadExtractor(fetchImpl) {
   const context = vm.createContext({
@@ -44,13 +44,13 @@ const CHAP_105 = "aaaaaaaaaaaaaaaaaaaaaa15";
 const VOLUME = "bbbbbbbbbbbbbbbbbbbbbbb1";
 
 const SEARCH_HTML = `<html>${FILLER}<div class=comics-grid>
-<a class=thumb href=${BASE}/manga/1234/berserk title=Berserk><img src=https://cdn.mangaworld.mx/mangas/berserk.jpg alt=Berserk></a>
-<a class="thumb" href="${BASE}/manga/2/one-piece" title="One Piece"> <img class="lazy" src="https://cdn.mangaworld.mx/mangas/op.jpg"></a>
-<a class="thumb" href="${BASE}/manga/3/attacco" title="L&#039;attacco dei giganti"><img src="https://cdn.mangaworld.mx/mangas/aot.jpg"></a>
-<a class="thumb" href="${BASE}/manga/2/one-piece" title="One Piece"><img src="https://cdn.mangaworld.mx/mangas/op.jpg"></a>
+<a class=thumb href=${BASE}/manga/1234/berserk title=Berserk><img src=https://cdn.mangaworld.me/mangas/berserk.jpg alt=Berserk></a>
+<a class="thumb" href="${BASE}/manga/2/one-piece" title="One Piece"> <img class="lazy" src="https://cdn.mangaworld.me/mangas/op.jpg"></a>
+<a class="thumb" href="${BASE}/manga/3/attacco" title="L&#039;attacco dei giganti"><img src="https://cdn.mangaworld.me/mangas/aot.jpg"></a>
+<a class="thumb" href="${BASE}/manga/2/one-piece" title="One Piece"><img src="https://cdn.mangaworld.me/mangas/op.jpg"></a>
 </div>
 <div class=cate-title>Ultime aggiunte</div>
-<a class=thumb href=${BASE}/manga/99/sidebar title=Sidebar><img src=https://cdn.mangaworld.mx/mangas/side.jpg></a>
+<a class=thumb href=${BASE}/manga/99/sidebar title=Sidebar><img src=https://cdn.mangaworld.me/mangas/side.jpg></a>
 </html>`;
 
 // I volumi non hanno "pages"; il volume con pages:[] e nome "Volume" va comunque escluso
@@ -79,9 +79,9 @@ const READER_JSON = {
 };
 const READER_URL = `${BASE}/manga/1234/berserk/read/${CHAP_2}/1?style=list`;
 const READER_HTML = `<html>${FILLER}<img class=logo src=${BASE}/public/assets/logo.png>
-<img class=page-image src="https://cdn.mangaworld.mx/chapters/berserk-1234/capitolo-02-${CHAP_2}/1.jpg">
-<img class=page-image src="https://cdn.mangaworld.mx/chapters/berserk-1234/capitolo-02-${CHAP_2}/2.jpg">
-<img class=page-image src="https://cdn.mangaworld.mx/chapters/altro-manga/capitolo-99-ffffffffffffffffffffffff/1.jpg">
+<img class=page-image src="https://cdn.mangaworld.me/chapters/berserk-1234/capitolo-02-${CHAP_2}/1.jpg">
+<img class=page-image src="https://cdn.mangaworld.me/chapters/berserk-1234/capitolo-02-${CHAP_2}/2.jpg">
+<img class=page-image src="https://cdn.mangaworld.me/chapters/altro-manga/capitolo-99-ffffffffffffffffffffffff/1.jpg">
 <script>$MC=(window.$MC||[]).concat(${JSON.stringify(READER_JSON)})</script></html>`;
 
 function makeMockFetch(pages, calls = {}) {
@@ -120,7 +120,7 @@ async function run() {
   check("search: titolo di una parola senza virgolette", results[0] && results[0].title === "Berserk" && results[0].id === MANGA_URL, results[0] && results[0].title);
   check("search: titolo di più parole tra virgolette", results[1] && results[1].title === "One Piece");
   check("search: apostrofo decodificato", results[2] && results[2].title === "L'attacco dei giganti", results[2] && results[2].title);
-  check("search: copertina", results[0] && results[0].imageURL === "https://cdn.mangaworld.mx/mangas/berserk.jpg");
+  check("search: copertina", results[0] && results[0].imageURL === "https://cdn.mangaworld.me/mangas/berserk.jpg");
   check("search: pagina vuota -> []", (await loadExtractor(makeMockFetch({}).fetchImpl).searchResults("niente")).length === 0);
 
   // --- Scheda: dettagli + capitoli (un solo download grazie alla cache) ---
@@ -154,7 +154,7 @@ async function run() {
   check("images: pagina del reader con ?style=list", mock.calls[READER_URL] === 1, Object.keys(mock.calls).join(" "));
   check("images: 3 pagine (2 nell'HTML + 1 completata dal JSON)", images.length === 3, `${images.length}`);
   check("images: solo CDN del capitolo, niente logo o altri capitoli",
-    images.every((u) => u.startsWith(`https://cdn.mangaworld.mx/chapters/berserk-1234/capitolo-02-${CHAP_2}/`)), images.join(" "));
+    images.every((u) => u.startsWith(`https://cdn.mangaworld.me/chapters/berserk-1234/capitolo-02-${CHAP_2}/`)), images.join(" "));
   check("images: ordine dei file", images.map((u) => u.split("/").pop()).join(",") === "1.jpg,2.jpg,3.jpg");
   await ex.extractImages(chapterId);
   check("images: pagina del reader mai in cache", mock.calls[READER_URL] === 2, `${mock.calls[READER_URL]} richieste`);

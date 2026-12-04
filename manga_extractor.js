@@ -1,9 +1,9 @@
 // ==========================================
-// 📖 MODULE SORA — MANGAWORLD IT (mangaworld.mx)
+// 📖 MODULE SORA — MANGAWORLD IT (mangaworld.me)
 // Type: mangas. Conforme spec Sora/Luna/Shirox.
 // ==========================================
 
-const BASE_URL = "https://www.mangaworld.mx";
+const BASE_URL = "https://www.mangaworld.me";
 
 const HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -30,7 +30,7 @@ async function searchResults(keyword, page) {
         const results = [];
         // L'HTML è minificato: i titoli di una parola sono senza virgolette
         // (title=Berserk), quelli di più parole sono quotati (title="One Piece").
-        const regex = /href=["']?(https?:\/\/[^"' >]+\/manga\/[^"' >]+)["']?\s+title=(?:"([^"]+)"|'([^']+)'|([^\s>]+))[^>]*>\s*<img[^>]*?\ssrc=["']?([^"' >]+)/g;
+        const regex = /<a[^>]*?href=["']?(https?:\/\/[^"' >]+\/manga\/[^"' >]+)["']?[^>]*?\stitle=(?:"([^"]+)"|'([^']+)'|([^\s>]+))[^>]*>\s*<img[^>]*?\ssrc=["']?([^"' >]+)/g;
         let match;
         const seen = new Set();
         while ((match = regex.exec(body)) !== null) {
@@ -68,9 +68,10 @@ async function extractDetails(id) {
         if (!html) return { description: "Non disponibile", tags: [] };
 
         let description = "Nessuna trama disponibile.";
-        const metaIdx = html.indexOf('<meta name=description');
+        let metaIdx = html.indexOf('<meta name="description"');
+        if (metaIdx === -1) metaIdx = html.indexOf('<meta name=description');
         if (metaIdx !== -1) {
-            const slice = html.slice(metaIdx, metaIdx + 400);
+            const slice = html.slice(metaIdx, metaIdx + 3000);
             const m = slice.match(/content="([^"]+)"/);
             if (m) description = m[1].replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
         }
@@ -93,12 +94,29 @@ async function extractChapters(urlOrId) {
         const html = await fetchHtmlCached(urlOrId, HEADERS);
         if (!html) return {};
 
-        const urlParts = urlOrId.replace('https://www.mangaworld.mx/manga/', '').split('/');
+        const urlParts = urlOrId.replace('https://www.mangaworld.me/manga/', '').split('/');
         const mangaId = urlParts[0];
         const mangaSlug = urlParts[1];
 
         const chapters = [];
         const seen = new Set();
+        // Nuovo sito (.me): lista capitoli in HTML (<li class="ch-row" data-chapter="ID"> ... <span class="ch-name">Capitolo N</span>)
+        const rowRegex = /<li[^>]*class="ch-row"[^>]*data-chapter="([a-f0-9]{24})"[\s\S]*?<span class="ch-name">([^<]+)<\/span>/g;
+        let rm;
+        while ((rm = rowRegex.exec(html)) !== null) {
+            if (seen.has(rm[1])) continue;
+            const name = decodeEntities(rm[2].trim());
+            if (name.toLowerCase().indexOf('volume') !== -1) continue;
+            seen.add(rm[1]);
+            const nm = name.match(/(\d+(?:\.\d+)?)/);
+            chapters.push({
+                id: JSON.stringify({ m: mangaId, s: mangaSlug, c: rm[1] }),
+                title: name,
+                chapter: nm ? parseFloat(nm[1]) : chapters.length + 1,
+                scanlation_group: "MangaWorld"
+            });
+        }
+
         let jsonStr = null;
         
         const match5 = html.match(/\$MC=\(window\.\$MC\|\|\[\]\)\.concat\((.*?)\)<\/script>/);
@@ -111,7 +129,7 @@ async function extractChapters(urlOrId) {
             }
         }
 
-        if (jsonStr) {
+        if (jsonStr && chapters.length === 0) {
             try {
                 const data = JSON.parse(jsonStr);
                 
@@ -189,7 +207,7 @@ async function extractImages(chapterId) {
         if (!html) return [];
 
         // 1. Immagini del capitolo sul CDN: solo src in /chapters/ con l'id del capitolo,
-        //    così logo e icone del sito (www.mangaworld.mx/public/...) non finiscono tra le pagine.
+        //    così logo e icone del sito (www.mangaworld.me/public/...) non finiscono tra le pagine.
         const shown = [];
         const imgRegex = /<img[^>]+src=["']?(https?:\/\/[^"'\s>]+\/chapters\/[^"'\s>]+)/g;
         let m;

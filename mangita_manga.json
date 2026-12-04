@@ -1,7 +1,7 @@
 {
   "sourceName": "MangaWorld IT",
-  "iconURL": "https://www.mangaworld.mx/public/assets/seo/favicon-96x96.png",
-  "version": "1.0.4",
+  "iconURL": "https://www.mangaworld.me/public/assets/seo/favicon-96x96.png",
+  "version": "1.0.5",
   "language": "Italian",
   "languageType": [
     "Translated"
@@ -12,6 +12,6 @@
     "iconURL": "https://github.com/Karelg86.png"
   },
   "type": "mangas",
-  "baseURL": "https://www.mangaworld.mx/",
-  "searchBaseURL": "https://www.mangaworld.mx/archive?keyword=%s"
+  "baseURL": "https://www.mangaworld.me/",
+  "searchBaseURL": "https://www.mangaworld.me/archive?keyword=%s"
 }
